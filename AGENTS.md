@@ -26,7 +26,7 @@ Sean Gilleece's Moonlight XR is an Android app for headsets like the Quest. This
 - Before the stream you get Moonlight's own PC list, pairing and app list (a patched moonlight-qt), shown flat in the headset, with an Artemis-style settings page.
 - Apollo options are in that settings page: virtual display, resolution scale factor, custom refresh rate and clipboard sync.
 - An Aspect ratio setting (4:3, 16:9, 16:10, 21:9, 32:9) with real monitor sizes, such as 3440x1440 for 21:9. The default bitrate follows the picture's pixel count, as Moonlight's does, at twice Moonlight's figure up to 150 Mbps.
-- A heat guard: the headset's CPU and GPU temperatures on the stats, a notice at 90 °C (repeated every 2 minutes while it stays hot), and with 3D on the depth model run less often from 95 °C and 3D turned off at 100 °C.
+- A heat guard: the headset's CPU and GPU temperatures on the stats, and with 3D on the depth model run less often from 95 °C and 3D turned off at 100 °C.
 - ZipDepth Light (int8) as the default depth model, pinned to the Frame's Cortex-A720 cores (CPUs 3-6), using about 60% less CPU than ZipDepth Full, which stays behind a confirm sheet.
 - A Network connection setting for Wi-Fi, the Steam Frame Wireless Adapter or a USB cable, with a start bitrate for each (up to 500 Mbps). Automatic chooses by latency and drops.
 - A full tenkeyless keyboard with Ctrl, Alt, Shift and Win and key repeat, next to the compact one, with a move bar, AZERTY and QWERTZ layouts and a row of media keys.
@@ -89,13 +89,12 @@ Light uses about 60% less CPU. Full has finer depth edges and asks first ("Use Z
 
 The guard (`xr/core/xr_heat.c`) reads the kernel's CPU and GPU thermal zones every 5 seconds and acts on the hotter of the two. The stats show both.
 
-1. **90 °C, warn.** A notice says the headset is getting hot. With 3D on it says to turn 3D off; with 3D off, to lower the refresh rate or turn off the glow. It shows for 6 seconds, waits while SteamVR's menu has the focus, and repeats every 2 minutes while it stays at 90 °C or more. Once the heat falls under 85 °C, the next rise warns at once.
-2. **95 °C, ease (3D on).** The depth model runs half as often: 20 to 10 maps a second. If it is still at 95 °C or more 30 seconds later, it halves again, to 5, the lowest it goes. The model keeps running, so the 3D picture stays; its depth updates less often, which takes load off the CPU. The setting itself is not changed.
-3. **100 °C, stop (3D on).** 3D is turned off for the rest of the session, with a notice saying why. The saved 3D setting is left as it was, so the next stream starts in 3D again.
+1. **95 °C, ease (3D on).** The depth model runs half as often: 20 to 10 maps a second. If it is still at 95 °C or more 30 seconds later, it halves again, to 5, the lowest it goes. The model keeps running, so the 3D picture stays; its depth updates less often, which takes load off the CPU. The setting itself is not changed.
+2. **100 °C, stop (3D on).** 3D is turned off for the rest of the session, with a notice saying why. The saved 3D setting is left as it was, so the next stream starts in 3D again.
 
 **Coming back.** Once the heat is under 85 °C (10 below the ease level), the rate doubles back one step every 30 seconds, 5 to 10 to 20, until it is where it was. The guard never switches between Light and Full by itself.
 
-The log has a `heat:` line for each step, and the 5-second stats line carries the temperatures. For tests, `MLXR_HEAT_LIMITS="warn,ease,stop"` moves the three levels and `MLXR_HEAT_GUARD=0` logs without acting.
+The log has a `heat:` line for each step, and the 5-second stats line carries the temperatures. For tests, `MLXR_HEAT_LIMITS="ease,stop"` moves the two levels and `MLXR_HEAT_GUARD=0` logs without acting.
 
 ## Installer internals
 

@@ -2219,9 +2219,9 @@ static void heatStart(Host* h) {
         LOGEV("heat: no CPU or GPU thermal zones under %s, the heat guard is idle", h->heat.root);
         return;
     }
-    LOGEV("heat: %d CPU and %d GPU thermal zones under %s; warn at %d C, ease the depth model at %d C (back "
+    LOGEV("heat: %d CPU and %d GPU thermal zones under %s; ease the depth model at %d C (back "
           "under %d C), 3D off at %d C%s",
-          h->heat.cpuZones, h->heat.gpuZones, h->heat.root, lim.warnC, lim.easeC, lim.easeC - lim.restoreGapC,
+          h->heat.cpuZones, h->heat.gpuZones, h->heat.root, lim.easeC, lim.easeC - lim.restoreGapC,
           lim.stopC, lim.act ? "" : " (MLXR_HEAT_GUARD=0: read and logged only)");
 }
 
@@ -2245,11 +2245,6 @@ static void heatTick(Host* h, int64_t now, char* text, size_t cap) {
         return;
     }
     float hot = heatHottest(&r);
-    if (acts & HEAT_ACT_WARN) {
-        LOGEV("heat: %s, at the warn level (%d C) with the 3D %s, toast said", text, g->lim.warnC,
-              stereoOn ? "on" : "off");
-        xrPanelsNoticeLong(ctx, HEAT_TEXT_WARN, stereoOn ? HEAT_TEXT_WARN_3D_MORE : HEAT_TEXT_WARN_FLAT_MORE, HEAT_NOTICE_NS);
-    }
     if (acts & HEAT_ACT_EASE) {
         LOGEV("heat: %s, at the ease level (%d C), depth model %d to %d maps/s (setting %d kept), %lld s before "
               "another step", text, g->lim.easeC, rateWas, heatDepthRate(ctx->depthGov.target, g->depthCap),

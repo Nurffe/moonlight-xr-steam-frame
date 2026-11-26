@@ -756,7 +756,7 @@ At their defaults all four leave the picture as before.
 
 ### Heat
 
-3D keeps the Frame's processor busy, and over a long session the headset can get hot enough to shut itself down. The app checks the headset's CPU and GPU temperatures every 5 seconds. At 90 °C a notice says the headset is getting hot (once; it comes back only after the headset has cooled a little and heated up again). At 95 °C with 3D on, the depth model makes fewer depth maps a second (half, then half again if it stays that hot) and goes back up once the headset is under 85 °C; your `depth_rate` setting is not changed. At 100 °C, 3D turns off and a notice says why. That is not saved as your choice: the next session starts with 3D as you left it, and the bar's 3D button turns it back on. If the temperatures cannot be read, nothing changes. These levels may be adjusted in a later version.
+3D keeps the Frame's processor busy, and over a long session the headset can get hot enough to shut itself down. The app checks the headset's CPU and GPU temperatures every 5 seconds. At 95 °C with 3D on, the depth model makes fewer depth maps a second (half, then half again if it stays that hot) and goes back up once the headset is under 85 °C; your `depth_rate` setting is not changed. At 100 °C, 3D turns off and a notice says why. That is not saved as your choice: the next session starts with 3D as you left it, and the bar's 3D button turns it back on. If the temperatures cannot be read, nothing changes. These levels may be adjusted in a later version.
 
 ## SBS 3D
 
@@ -1188,7 +1188,7 @@ These are for testing and debugging. Most users never need them. Put them in fro
 The four click variables above override the Click steadiness row for their own part when they are set.
 | `MLXR_DEPTH_CPUS` | `3-6` | The CPUs the depth model runs on: a range (`3-6`), a list (`3,5,7`), a mask (`0x78`) or `any` for no pinning. Unset, the Frame's four Cortex-A720 cores. |
 | `MLXR_DEPTH_THREADS` | 2 | Threads for the depth model. Overrides `[debug] depth_threads`. |
-| `MLXR_HEAT_LIMITS` | `90,95,100` | The [heat](#heat) levels in °C: warn, ease the depth model, turn 3D off. For a test, e.g. `60,65,70`. |
+| `MLXR_HEAT_LIMITS` | `95,100` | The [heat](#heat) levels in °C: ease the depth model, turn 3D off. For a test, e.g. `65,70`. |
 | `MLXR_HEAT_GUARD` | 1 | 0 reads and logs the temperatures but never acts on them. |
 | `MLXR_THERMAL_ROOT` | `/sys/class/thermal` | Where the temperatures are read from (for tests). |
 | `MLXR_DEVFREQ_ROOT` | `/sys/class/devfreq` | Where the GPU's clock is read from (for tests). |

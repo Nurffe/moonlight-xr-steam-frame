@@ -22,15 +22,12 @@
 #include <stdint.h>
 
 // The levels, in whole degrees C on the hotter of the CPU and the GPU. Every
-// threshold the guard has is here; MLXR_HEAT_LIMITS="warn,ease,stop" replaces
+// threshold the guard has is here; MLXR_HEAT_LIMITS="ease,stop" replaces
 // the three levels for a test (the gaps below follow them). To be tuned after
 // a heat test on the headset: the CPU zones' critical trip is 110 C, the
 // others' hot trip 110 C, and a lower skin or power limit may exist that the
 // zones do not show.
 //
-// Warn: the toast says it once, and again only after the heat has gone back
-// under HEAT_WARN_C - HEAT_HYST_C and come up again
-#define HEAT_WARN_C 90
 // Ease, with the 3D on and the depth model running: its rate halved (20 maps/s
 // to 10), and halved again (to 5, DEPTH_RATE_MIN at the least) when it is
 // still this hot HEAT_HOLD_NS later
@@ -38,16 +35,9 @@
 // Stop, with the 3D on: the 3D turned off for the session (not saved as the
 // switch's setting) and a toast saying why
 #define HEAT_STOP_C 100
-// The gap under the warn level the heat has to fall through before the
-// warning can be said again
-#define HEAT_HYST_C 5
 // The eased rate doubles back, a step a HEAT_HOLD_NS, once the heat is under
 // HEAT_EASE_C - HEAT_RESTORE_GAP_C, until it is back to what it was
 #define HEAT_RESTORE_GAP_C 10
-// Native (1.3.3 final): while the heat stays at or over the warn level the
-// warning is said again this often (retest 2026-11-15: said once at 92 C and
-// missed, then 89-98 C for minutes with nothing more said)
-#define HEAT_REWARN_NS 120000000000LL
 // How long the heat notices stay up (other notices: NOTICE_SHOW_NS)
 #define HEAT_NOTICE_NS 6000000000LL
 // The least time between two moves of the eased rate
@@ -58,9 +48,6 @@
 // The toasts, PROPOSED wording awaiting the owner's approval. The first line
 // is the toast's, the second the quieter line under it. English only until
 // the wording is settled, then into the translated strings.
-#define HEAT_TEXT_WARN "Your headset is getting hot."
-#define HEAT_TEXT_WARN_3D_MORE "Turn off 3D before it shuts down."
-#define HEAT_TEXT_WARN_FLAT_MORE "Lower the refresh rate or turn off the glow."
 #define HEAT_TEXT_STOP "3D turned off: your headset is too hot."
 
 // The stats window's second line while the kernel slows a chip down for heat (1.3.4)
@@ -157,8 +144,8 @@ void heatText(const HeatReading* r, char* buf, size_t cap);
 void heatStatsLine(const HeatReading* r, char* buf, size_t cap);
 
 typedef struct {
-    int warnC, easeC, stopC;
-    int hystC, restoreGapC;
+    int easeC, stopC;
+    int restoreGapC;
     int64_t holdNs;
     // 0 reads and logs, but never acts (MLXR_HEAT_GUARD=0)
     int act;
@@ -166,26 +153,20 @@ typedef struct {
 
 void heatLimitsDefault(HeatLimits* l);
 
-// "warn,ease,stop" (whole degrees C) into l, the rest left as it is. 0, and
-// l untouched, unless all three are numbers in order (warn <= ease <= stop)
-// between 30 and 150.
+// "ease,stop" (whole degrees C) into l, the rest left as it is. 0, and
+// l untouched, unless both are numbers in order (ease <= stop) between 30 and 150.
 int heatLimitsParse(HeatLimits* l, const char* text);
 
 // The defaults with MLXR_HEAT_LIMITS and MLXR_HEAT_GUARD applied
 void heatLimitsFromEnv(HeatLimits* l);
 
 // What a step did, as bits
-#define HEAT_ACT_WARN 1       // say the warning (3D on or off decides which)
 #define HEAT_ACT_EASE 2       // the depth rate's cap went down
 #define HEAT_ACT_RESTORE 4    // the cap went back up, or was lifted
 #define HEAT_ACT_STOP 8       // turn the 3D off and say why
 
 typedef struct {
     HeatLimits lim;
-    // The warning has been said and the heat not yet gone back under its gap
-    int warned;
-    // When it was last said (or the stop's toast said it), for HEAT_REWARN_NS
-    int64_t warnedNs;
     // The depth rate's cap, maps a second; 0 for none
     int depthCap;
     // When the cap last moved, 0 for never

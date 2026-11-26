@@ -379,10 +379,8 @@ void heatStatsLine(const HeatReading* r, char* buf, size_t cap) {
 }
 
 void heatLimitsDefault(HeatLimits* l) {
-    l->warnC = HEAT_WARN_C;
     l->easeC = HEAT_EASE_C;
     l->stopC = HEAT_STOP_C;
-    l->hystC = HEAT_HYST_C;
     l->restoreGapC = HEAT_RESTORE_GAP_C;
     l->holdNs = HEAT_HOLD_NS;
     l->act = 1;
@@ -392,15 +390,14 @@ int heatLimitsParse(HeatLimits* l, const char* text) {
     if (text == NULL) {
         return 0;
     }
-    int w, e, s;
+    int e, s;
     char tail;
-    if (sscanf(text, " %d , %d , %d %c", &w, &e, &s, &tail) != 3) {
+    if (sscanf(text, " %d , %d %c", &e, &s, &tail) != 2) {
         return 0;
     }
-    if (w < 30 || s > 150 || w > e || e > s) {
+    if (e < 30 || s > 150 || e > s) {
         return 0;
     }
-    l->warnC = w;
     l->easeC = e;
     l->stopC = s;
     return 1;
@@ -436,22 +433,9 @@ int heatGuardStep(HeatGuard* g, int64_t nowNs, const HeatReading* r, int stereoO
     const HeatLimits* l = &g->lim;
     float hot = heatHottest(r);
     int acts = 0;
-    // Gone back under the gap: the warning may be said again
-    if (g->warned && hot < (float)(l->warnC - l->hystC)) {
-        g->warned = 0;
-    }
     if (stereoOn && hot >= (float)l->stopC) {
         acts |= HEAT_ACT_STOP;
         g->stops++;
-        // The stop's own toast says it is hot
-        g->warned = 1;
-        g->warnedNs = nowNs;
-    }
-    else if (hot >= (float)l->warnC && (!g->warned || nowNs - g->warnedNs >= HEAT_REWARN_NS)) {
-        // said once, and again every HEAT_REWARN_NS while it stays this hot
-        acts |= HEAT_ACT_WARN;
-        g->warned = 1;
-        g->warnedNs = nowNs;
     }
     int held = g->depthCap == 0 || nowNs - g->movedNs >= l->holdNs;
     if (!(acts & HEAT_ACT_STOP) && modelLive && hot >= (float)l->easeC && held) {

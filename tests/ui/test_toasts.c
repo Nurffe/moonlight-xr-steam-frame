@@ -140,8 +140,6 @@ int main(void) {
         snprintf(t, sizeof t, MLXR_HOSTAPP_TEXT_DOFF, 3600);
         check_one("en (host app)", t, NULL);
     }
-    check_one("en (heat)", HEAT_TEXT_WARN, HEAT_TEXT_WARN_3D_MORE);
-    check_one("en (heat)", HEAT_TEXT_WARN, HEAT_TEXT_WARN_FLAT_MORE);
 
     // the string table's toasts in every language there is a font for
     int skipped = 0, checked = 0;
